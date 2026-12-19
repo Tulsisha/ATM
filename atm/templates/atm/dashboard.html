@@ -1,0 +1,42 @@
+{% extends 'atm/base.html' %}
+{% block title %}Dashboard · Nova ATM{% endblock %}
+{% block content %}
+<div class="dashboard-head">
+  <div><div class="eyebrow">YOUR PERSONAL ATM</div><h1>Hello, {{ account.customer_name }} <span class="wave">✦</span></h1><p class="muted">Here's your account overview.</p></div>
+  <a class="btn btn-outline" href="{% url 'logout' %}">Log out ↗</a>
+</div>
+<section class="balance-card">
+  <div class="balance-top"><span>AVAILABLE BALANCE</span><span class="live-tag"><i></i> DEMO ACCOUNT</span></div>
+  <div class="balance-amount">₹{{ account.balance|floatformat:2 }}</div>
+  <div class="balance-bottom"><span>Account ending in {{ account.account_number|slice:"-4:" }}</span><span>NOVA BANK</span></div>
+  <div class="balance-orb"></div>
+</section>
+<div class="section-heading"><div><div class="eyebrow">QUICK SERVICES</div><h2>What would you like to do?</h2></div></div>
+<section class="services-grid">
+  <article class="service-card">
+    <div class="service-icon icon-purple">↗</div><h3>Withdraw cash</h3><p>Take money out of your demo account.</p>
+    <form method="post" action="{% url 'withdraw' %}" class="action-form">{% csrf_token %}<label for="withdraw-amount">Amount (₹)</label><input id="withdraw-amount" name="amount" type="number" min="500" step="500" placeholder="e.g. 1000" required><button class="btn btn-primary btn-full">Withdraw cash →</button></form>
+  </article>
+  <article class="service-card">
+    <div class="service-icon icon-green">＋</div><h3>Deposit money</h3><p>Add funds to your demo account balance.</p>
+    <form method="post" action="{% url 'deposit' %}" class="action-form">{% csrf_token %}<label for="deposit-amount">Amount (₹)</label><input id="deposit-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 2000" required><button class="btn btn-dark btn-full">Deposit money →</button></form>
+  </article>
+  <article class="service-card">
+    <div class="service-icon icon-blue">▤</div><h3>Mini statement</h3><p>Review your latest account activity.</p><a class="btn btn-outline btn-full" href="{% url 'transactions' %}">View transactions →</a>
+  </article>
+  <article class="service-card">
+    <div class="service-icon icon-orange">⌑</div><h3>Change PIN</h3><p>Update your four-digit demo ATM PIN.</p>
+    <form method="post" action="{% url 'change_pin' %}" class="action-form pin-change-form">{% csrf_token %}<label>Current PIN</label><input name="old_pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Current PIN" required><label>New PIN</label><input name="new_pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="New 4-digit PIN" required><label>Confirm new PIN</label><input name="confirm_pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Confirm PIN" required><button class="btn btn-outline btn-full">Update PIN →</button></form>
+  </article>
+</section>
+<section class="recent-panel">
+  <div class="panel-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h2>Recent transactions</h2></div><a href="{% url 'transactions' %}" class="text-link">View all →</a></div>
+  {% if recent %}
+    <div class="transaction-list">
+    {% for item in recent %}
+      <div class="transaction-row"><span class="transaction-symbol {% if item.transaction_type == 'DEPOSIT' %}positive{% else %}negative{% endif %}">{% if item.transaction_type == 'DEPOSIT' %}＋{% else %}↗{% endif %}</span><div class="transaction-info"><strong>{{ item.get_transaction_type_display }}</strong><small>{{ item.created_at|date:"d M Y, h:i A" }}</small></div><strong class="{% if item.transaction_type == 'DEPOSIT' %}amount-positive{% else %}amount-negative{% endif %}">{% if item.transaction_type == 'DEPOSIT' %}+{% else %}−{% endif %}₹{{ item.amount|floatformat:2 }}</strong></div>
+    {% endfor %}
+    </div>
+  {% else %}<div class="empty-state">No transactions yet. Try making a demo deposit or withdrawal.</div>{% endif %}
+</section>
+{% endblock %}

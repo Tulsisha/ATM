@@ -1,0 +1,14 @@
+{% extends 'atm/base.html' %}
+{% block title %}Transactions · Nova ATM{% endblock %}
+{% block content %}
+<div class="dashboard-head"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>Transaction history</h1><p class="muted">Account ending in {{ account.account_number|slice:"-4:" }}</p></div><a class="btn btn-outline" href="{% url 'dashboard' %}">← Dashboard</a></div>
+<section class="recent-panel transaction-page">
+  {% if transactions %}
+  <div class="transaction-list">
+    {% for item in transactions %}
+    <div class="transaction-row"><span class="transaction-symbol {% if item.transaction_type == 'DEPOSIT' %}positive{% else %}negative{% endif %}">{% if item.transaction_type == 'DEPOSIT' %}＋{% else %}↗{% endif %}</span><div class="transaction-info"><strong>{{ item.get_transaction_type_display }}</strong><small>{{ item.created_at|date:"d M Y, h:i A" }} · {{ item.note }}</small></div><div class="transaction-values"><strong class="{% if item.transaction_type == 'DEPOSIT' %}amount-positive{% else %}amount-negative{% endif %}">{% if item.transaction_type == 'DEPOSIT' %}+{% else %}−{% endif %}₹{{ item.amount|floatformat:2 }}</strong><small>Balance ₹{{ item.balance_after|floatformat:2 }}</small></div></div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-state">No transactions found yet.</div>{% endif %}
+</section>
+{% endblock %}

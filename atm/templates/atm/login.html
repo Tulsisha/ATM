@@ -1,0 +1,39 @@
+{% extends 'atm/base.html' %}
+{% block title %}Welcome · Nova ATM{% endblock %}
+{% block content %}
+<section class="login-layout">
+  <div class="welcome-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MONEY, YOUR CONTROL</div>
+    <h1>Banking made<br><span>beautifully simple.</span></h1>
+    <p>Access your account, move money, and keep track of every transaction — all in one secure demo experience.</p>
+    <div class="feature-pills"><span>✦ Easy access</span><span>✦ Clear insights</span><span>✦ Simple banking</span></div>
+    <div class="abstract-card">
+      <div class="card-top"><span>NOVA BANK</span><span>✧</span></div>
+      <div class="card-chip"></div>
+      <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 3001</div>
+      <div class="card-bottom"><span>DEMO ACCOUNT</span><span>VISA</span></div>
+    </div>
+  </div>
+  <div class="login-card">
+    <div class="card-icon">↗</div>
+    <div class="eyebrow">WELCOME BACK</div>
+    <h2>Sign in to ATM</h2>
+    <p class="muted">Enter your demo account details to continue.</p>
+    <form method="post" class="form-stack" id="login-form">
+      {% csrf_token %}
+      <label for="account_number">Account number</label>
+      <input id="account_number" name="account_number" inputmode="numeric" placeholder="Enter account number" value="{{ request.POST.account_number|default:'' }}" required>
+      <label for="pin">4-digit ATM PIN</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" class="pin-input" required>
+      <div class="keypad" data-target="pin">
+        {% for n in "123456789" %}<button type="button" class="key" data-key="{{ n }}">{{ n }}</button>{% endfor %}
+        <button type="button" class="key key-muted" data-action="clear">Clear</button>
+        <button type="button" class="key" data-key="0">0</button>
+        <button type="button" class="key key-muted" data-action="back">⌫</button>
+      </div>
+      <button class="btn btn-primary btn-full" type="submit">Access account <span>→</span></button>
+    </form>
+    <div class="demo-hint"><strong>Demo access</strong><span>Account: 1002003001 &nbsp;·&nbsp; PIN: 1234</span></div>
+  </div>
+</section>
+{% endblock %}
